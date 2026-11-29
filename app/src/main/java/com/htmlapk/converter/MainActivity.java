@@ -31,17 +31,26 @@ public class MainActivity extends Activity {
     private boolean allowStorage = false;
     private boolean fullscreen = false;
     private boolean allowScreenshots = true;
+    private boolean offlineSupport = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        fullscreen = getIntent().getBooleanExtra("fullscreen", false);
+        fullscreen = getIntent().getBooleanExtra(
+                "fullscreen", false
+        );
+
         allowScreenshots = getIntent().getBooleanExtra(
                 "allow_screenshots", true
         );
+
         allowStorage = getIntent().getBooleanExtra(
                 "allow_storage", false
+        );
+
+        offlineSupport = getIntent().getBooleanExtra(
+                "offline_support", false
         );
 
         if (fullscreen) {
@@ -87,6 +96,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        // FILE PICKER SUPPORT
         webView.setWebChromeClient(new WebChromeClient() {
 
             @Override
@@ -96,7 +106,6 @@ public class MainActivity extends Activity {
                     FileChooserParams fileChooserParams
             ) {
 
-                // Cancel any previous file selection.
                 if (fileUploadCallback != null) {
                     fileUploadCallback.onReceiveValue(null);
                 }
@@ -106,7 +115,6 @@ public class MainActivity extends Activity {
                 try {
                     Intent intent;
 
-                    // Use Android's file picker.
                     try {
                         intent = fileChooserParams.createIntent();
                     } catch (Exception e) {
@@ -115,7 +123,6 @@ public class MainActivity extends Activity {
                         intent.setType("*/*");
                     }
 
-                    // Make sure the picker can select files.
                     if (intent.getType() == null) {
                         intent.setType("*/*");
                     }
@@ -156,7 +163,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Handle downloads.
+        // DOWNLOAD SUPPORT
         webView.setDownloadListener(
                 new DownloadListener() {
 
@@ -184,7 +191,9 @@ public class MainActivity extends Activity {
                                             Uri.parse(url)
                                     );
 
-                            request.setMimeType(mimeType);
+                            if (mimeType != null) {
+                                request.setMimeType(mimeType);
+                            }
 
                             request.addRequestHeader(
                                     "User-Agent",
@@ -196,10 +205,17 @@ public class MainActivity extends Activity {
                                             .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                             );
 
+                            String filename =
+                                    android.webkit.URLUtil.guessFileName(
+                                            url,
+                                            contentDisposition,
+                                            mimeType
+                                    );
+
                             request.setDestinationInExternalFilesDir(
                                     MainActivity.this,
                                     Environment.DIRECTORY_DOWNLOADS,
-                                    Uri.parse(url).getLastPathSegment()
+                                    filename
                             );
 
                             DownloadManager manager =
@@ -228,13 +244,35 @@ public class MainActivity extends Activity {
                 }
         );
 
-        // Load the APK's website.
-        String startUrl = getIntent().getStringExtra("website_url");
+        // LOAD WEBSITE
+        loadWebsite();
+    }
 
-        if (startUrl != null && !startUrl.trim().isEmpty()) {
+    private void loadWebsite() {
+
+        String startUrl = getIntent().getStringExtra(
+                "website_url"
+        );
+
+        if (offlineSupport) {
+
+            // Load packaged offline website.
+            webView.loadUrl(
+                    "file:///android_asset/offline/index.html"
+            );
+
+        } else if (startUrl != null &&
+                !startUrl.trim().isEmpty()) {
+
+            // Load hosted website.
             webView.loadUrl(startUrl);
+
         } else {
-            webView.loadUrl("file:///android_asset/index.html");
+
+            // Load uploaded HTML file.
+            webView.loadUrl(
+                    "file:///android_asset/index.html"
+            );
         }
     }
 
@@ -244,7 +282,12 @@ public class MainActivity extends Activity {
             int resultCode,
             Intent data
     ) {
-        super.onActivityResult(requestCode, resultCode, data);
+
+        super.onActivityResult(
+                requestCode,
+                resultCode,
+                data
+        );
 
         if (requestCode == FILE_CHOOSER_REQUEST) {
 
@@ -254,15 +297,18 @@ public class MainActivity extends Activity {
 
             Uri[] results = null;
 
-            if (resultCode == Activity.RESULT_OK && data != null) {
+            if (resultCode == Activity.RESULT_OK &&
+                    data != null) {
 
-                // Support selecting multiple files.
                 if (data.getClipData() != null) {
 
-                    int count = data.getClipData().getItemCount();
+                    int count = data.getClipData()
+                            .getItemCount();
+
                     ArrayList<Uri> uris = new ArrayList<>();
 
                     for (int i = 0; i < count; i++) {
+
                         Uri uri = data.getClipData()
                                 .getItemAt(i)
                                 .getUri();
@@ -276,7 +322,6 @@ public class MainActivity extends Activity {
 
                 } else if (data.getData() != null) {
 
-                    // Support selecting one file.
                     results = new Uri[]{
                             data.getData()
                     };
@@ -291,8 +336,11 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
 
-        if (webView != null && webView.canGoBack()) {
+        if (webView != null &&
+                webView.canGoBack()) {
+
             webView.goBack();
+
         } else {
             super.onBackPressed();
         }
