@@ -1,3 +1,4 @@
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -228,6 +229,9 @@ Deno.serve(async (req: Request) => {
       }, 400);
     }
 
+    // Offline Support setting.
+    const offlineSupport = config.offlineSupport === true;
+
     // Admin client for private Storage and database operations.
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: {
@@ -309,6 +313,7 @@ Deno.serve(async (req: Request) => {
         fullscreen: config.fullscreen === true,
         allow_screenshots: config.allowScreenshots !== false,
         allow_internet: config.allowInternet !== false,
+        offline_support: offlineSupport,
         include_readme: config.includeReadme !== false,
         website_url: websiteUrl,
         html_path: htmlPath,
@@ -421,6 +426,7 @@ Deno.serve(async (req: Request) => {
     return out({
       jobId,
       status: "queued",
+      offlineSupport,
     }, 202);
   } catch (error) {
     console.error("Unexpected start-build error:", error);
