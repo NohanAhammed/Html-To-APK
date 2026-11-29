@@ -1,569 +1,1404 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
-<title>HTML to APK Converter</title>
+
+<title>HTML to APK</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #080808;
-  --panel: #0b0b0b;
-  --line: #444444;
-  --text: #f2f2f2;
-  --muted: #a0a0a0;
-  --success: #9be5b0;
-  --error: #ff9c9c;
+    --bg: #080808;
+    --panel: #101010;
+    --border: #292929;
+    --text: #ffffff;
+    --muted: #858585;
 }
-* { box-sizing: border-box; }
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
 }
-.wrap {
-  width: min(760px, 100%);
-  margin: auto;
-  padding: 25px 16px 50px;
+
+button, input {
+    font: inherit;
 }
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+/* HEADER */
+
 header {
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0 26px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
 }
-.brand { font-size: 20px; font-weight: 750; letter-spacing: -.4px; }
-.panel {
-  background: #0b0b0b;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 21px;
-  margin: 16px 0;
-  box-shadow: none;
+
+.brand {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
 }
-h2 { font-size: 16px; margin: 0 0 17px; }
-.field { margin-bottom: 17px; }
-.field:last-child { margin-bottom: 0; }
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 650;
-  margin-bottom: 7px;
+
+.brand span {
+    color: #888;
 }
-input:not([type=file]):not([type=checkbox]),
-select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #383838;
-  border-radius: 2px;
-  background: #090909;
-  color: white;
-  font: inherit;
-  outline: none;
+
+.version-label {
+    color: var(--muted);
+    font-size: 11px;
+    border: 1px solid var(--border);
+    padding: 10px;
 }
-input:focus, select:focus { border-color: #fff; }
-input[type=file] {
-  width: 100%;
-  color: #ccc;
-  font-size: 13px;
+
+/* HERO */
+
+.hero {
+    margin-bottom: 28px;
 }
-.upload {
-  border: 1px dashed #555;
-  background: #0a0a0a;
-  padding: 15px;
-  border-radius: 2px;
+
+.hero h1 {
+    font-size: clamp(28px, 7vw, 43px);
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+    margin-bottom: 14px;
 }
-.hint { margin-top: 6px; color: var(--muted); font-size: 12px; }
-.fileinfo {
-  color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-  margin-top: 8px;
+
+.hero p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
 }
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+
+/* SECTIONS */
+
+.section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 14px;
+    min-width: 0;
 }
-.checks { display: grid; gap: 15px; }
-.check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
 }
-.check input {
-  margin-top: 4px;
-  accent-color: white;
-  flex-shrink: 0;
+
+.step {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border: 1px solid #444;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: #aaa;
 }
-.check strong { display: block; }
-.check small {
-  display: block;
-  color: var(--muted);
-  margin-top: 3px;
+
+.section-heading h2 {
+    font-size: 14px;
+    font-weight: 700;
 }
-button {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #fff;
-  border-radius: 2px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  font-weight: 750;
-  cursor: pointer;
+
+/* SOURCE SELECTOR */
+
+.source-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 18px;
 }
-button:disabled { opacity: .5; cursor: wait; }
+
+.source-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: #090909;
+    padding: 15px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.source-option.selected {
+    border-color: #aaa;
+    background: #191919;
+}
+
+.source-option input {
+    accent-color: white;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.source-panel {
+    display: none;
+    width: 100%;
+}
+
+.source-panel.active {
+    display: block;
+}
+
+/* INPUTS */
+
+.field {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.field:last-child {
+    margin-bottom: 0;
+}
+
+.field > label {
+    display: block;
+    color: #cfcfcf;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.field > input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: #080808;
+    border: 1px solid #303030;
+    color: white;
+    padding: 14px;
+    outline: none;
+    border-radius: 2px;
+    font-size: 13px;
+}
+
+.field > input:focus {
+    border-color: #aaa;
+}
+
+.field > input::placeholder {
+    color: #666;
+}
+
+.field small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+/* FILE UPLOAD - FIXED */
+
+.upload-box {
+    display: block;
+    width: 100%;
+    min-height: 110px;
+    border: 1px dashed #444;
+    background: #090909;
+    padding: 25px 15px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-box:hover {
+    border-color: #aaa;
+    background: #101010;
+}
+
+.upload-box strong {
+    display: block;
+    color: #fff;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.upload-box span {
+    display: block;
+    color: #858585;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.upload-box input {
+    display: none;
+}
+
+.file-name {
+    display: block;
+    width: 100%;
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* SETTINGS */
+
+.settings {
+    display: grid;
+    gap: 0;
+}
+
+.setting {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #222;
+    cursor: pointer;
+}
+
+.setting:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.setting input {
+    margin-top: 2px;
+    accent-color: white;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.setting span {
+    display: block;
+    min-width: 0;
+}
+
+.setting strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.setting small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* BUTTON */
+
+.primary-button {
+    display: block;
+    width: 100%;
+    background: white;
+    color: black;
+    border: 1px solid white;
+    padding: 17px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.primary-button:hover {
+    background: #ddd;
+}
+
+.primary-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* STATUS */
+
 .status {
-  display: none;
-  margin-top: 15px;
-  padding: 14px;
-  border: 1px solid #333;
-  border-radius: 2px;
-  background: #0b0b0b;
-  overflow-wrap: anywhere;
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-top: 15px;
+    overflow: hidden;
 }
-.status.show { display: block; }
-.status.error { color: var(--error); border-color: #653838; }
-.status.success { color: var(--success); border-color: #31543a; }
-.status a {
-  display: inline-block;
-  color: white;
-  margin-top: 12px;
-  border: 1px solid #555;
-  border-radius: 2px;
-  padding: 9px 12px;
+
+.status.active {
+    display: block;
 }
-.progress {
-  height: 5px;
-  background: #292929;
-  border-radius: 0;
-  margin-top: 12px;
-  overflow: hidden;
+
+.status-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
 }
-.bar {
-  height: 100%;
-  width: 0;
-  background: #eee;
-  transition: width .3s;
+
+.status-message {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
 }
-.hidden { display: none !important; }
-@media(max-width:540px) {
-  .wrap { padding: 20px 12px 35px; }
-  .panel { padding: 17px; }
-  .grid { grid-template-columns: 1fr; gap: 0; }
+
+.progress-track {
+    width: 100%;
+    height: 3px;
+    background: #292929;
+    margin: 18px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: white;
+    transition: width .4s;
+}
+
+.error {
+    color: #ff7777;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.download-button {
+    display: none;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    background: white;
+    color: black;
+    padding: 16px;
+    margin-top: 15px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.download-button.active {
+    display: block;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #555;
+    font-size: 10px;
+    padding-top: 26px;
+}
+
+/* MOBILE */
+
+@media(max-width: 480px) {
+    body {
+        padding: 18px 12px 45px;
+    }
+
+    .section {
+        padding: 16px;
+    }
+
+    .source-options {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        letter-spacing: -1.2px;
+    }
 }
 </style>
 </head>
 
 <body>
-<main class="wrap">
-<header>
-  <div class="brand">HTML to APK</div>
-</header>
 
-<form id="buildForm">
-<section class="panel">
-  <h2>01 · Choose your website</h2>
+<div class="container">
 
-  <div class="field">
-    <label for="websiteUrl">Website URL</label>
-    <input id="websiteUrl" name="websiteUrl" type="url"
-      placeholder="https://example.com" inputmode="url">
-    <div class="hint">
-      Enter a public HTTPS link OR upload a single HTML file below.
+    <header>
+        <div class="brand">HTML to APK.</div>
+        <div class="version-label">ANDROID BUILDER</div>
+    </header>
+
+    <div class="hero">
+        <h1>Turn your website<br>into an Android app.</h1>
+
+        <p>
+            Convert a website URL or HTML file into an Android APK.
+            Configure your app and start building.
+        </p>
     </div>
-  </div>
 
-  <div class="field">
-    <label for="htmlFile">Or upload a single HTML file</label>
-    <div class="upload">
-      <input id="htmlFile" name="htmlFile" type="file"
-        accept=".html,.htm,text/html">
-      <div class="hint">
-        Best for a self-contained HTML file with CSS and JavaScript included.
-      </div>
-      <div id="htmlInfo" class="fileinfo">No HTML file selected</div>
+    <!-- 01 WEBSITE SOURCE -->
+
+    <section class="section">
+
+        <div class="section-heading">
+            <div class="step">01</div>
+            <h2>Website source</h2>
+        </div>
+
+        <div class="source-options">
+
+            <label class="source-option selected" id="urlOption">
+                <input
+                    type="radio"
+                    name="source"
+                    value="url"
+                    checked
+                >
+                Website URL
+            </label>
+
+            <label class="source-option" id="htmlOption">
+                <input
+                    type="radio"
+                    name="source"
+                    value="html"
+                >
+                HTML file
+            </label>
+
+        </div>
+
+        <div class="source-panel active" id="urlPanel">
+
+            <div class="field">
+                <label for="websiteUrl">Website URL</label>
+
+                <input
+                    id="websiteUrl"
+                    type="url"
+                    placeholder="https://example.com"
+                    autocomplete="url"
+                >
+
+                <small>
+                    Enter the complete website address, including https://.
+                </small>
+            </div>
+
+        </div>
+
+        <div class="source-panel" id="htmlPanel">
+
+            <label class="upload-box" for="htmlFile">
+                <strong>Select HTML file</strong>
+                <span>HTML or HTM · Maximum 20 MB</span>
+
+                <input
+                    id="htmlFile"
+                    type="file"
+                    accept=".html,.htm,text/html"
+                >
+            </label>
+
+            <div class="file-name" id="htmlFileName">
+                No file selected
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 02 APPLICATION DETAILS -->
+
+    <section class="section">
+
+        <div class="section-heading">
+            <div class="step">02</div>
+            <h2>Application details</h2>
+        </div>
+
+        <div class="field">
+            <label for="appName">App name</label>
+
+            <input
+                id="appName"
+                type="text"
+                placeholder="My Application"
+                maxlength="40"
+            >
+        </div>
+
+        <div class="field">
+            <label for="publisher">Publisher</label>
+
+            <input
+                id="publisher"
+                type="text"
+                placeholder="Your name"
+                maxlength="60"
+            >
+        </div>
+
+        <div class="field">
+            <label for="version">Version</label>
+
+            <input
+                id="version"
+                type="text"
+                placeholder="1.0.0"
+                value="1.0.0"
+            >
+        </div>
+
+        <div class="field">
+            <label for="packageId">Package ID</label>
+
+            <input
+                id="packageId"
+                type="text"
+                placeholder="com.example.myapp"
+            >
+
+            <small>
+                Example: com.company.application
+            </small>
+        </div>
+
+        <div class="field">
+
+            <label>App icon</label>
+
+            <label class="upload-box" for="iconFile">
+                <strong>Select PNG icon</strong>
+                <span>PNG format · Maximum 5 MB</span>
+
+                <input
+                    id="iconFile"
+                    type="file"
+                    accept="image/png,.png"
+                >
+            </label>
+
+            <div class="file-name" id="iconFileName">
+                No icon selected
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 03 BUILD SETTINGS -->
+
+    <section class="section">
+
+        <div class="section-heading">
+            <div class="step">03</div>
+            <h2>Build settings</h2>
+        </div>
+
+        <div class="settings">
+
+            <label class="setting">
+                <input type="checkbox" id="fullscreen">
+
+                <span>
+                    <strong>Fullscreen</strong>
+                    <small>
+                        Hide the Android status bar while using the app.
+                    </small>
+                </span>
+            </label>
+
+            <label class="setting">
+                <input
+                    type="checkbox"
+                    id="allowScreenshots"
+                    checked
+                >
+
+                <span>
+                    <strong>Allow screenshots</strong>
+                    <small>
+                        Allow users to take screenshots of the app.
+                    </small>
+                </span>
+            </label>
+
+            <label class="setting">
+                <input
+                    type="checkbox"
+                    id="allowInternet"
+                    checked
+                >
+
+                <span>
+                    <strong>Allow internet</strong>
+                    <small>
+                        Allow the app to access online resources and services.
+                    </small>
+                </span>
+            </label>
+
+            <label class="setting">
+                <input type="checkbox" id="allowStorage">
+
+                <span>
+                    <strong>Allow storage</strong>
+                    <small>
+                        Enable website file uploads and downloads in the generated app.
+                    </small>
+                </span>
+            </label>
+
+            <label class="setting">
+                <input type="checkbox" id="offlineSupport">
+
+                <span>
+                    <strong>Offline Support</strong>
+                    <small>
+                        Package supported website files inside the APK so the
+                        app can open without an internet connection.
+                        Online services still require internet.
+                    </small>
+                </span>
+            </label>
+
+            <label class="setting">
+                <input
+                    type="checkbox"
+                    id="includeReadme"
+                    checked
+                >
+
+                <span>
+                    <strong>Include README</strong>
+                    <small>
+                        Include a README file with the generated project.
+                    </small>
+                </span>
+            </label>
+
+        </div>
+
+    </section>
+
+    <button class="primary-button" id="buildButton">
+        GENERATE APK →
+    </button>
+
+    <!-- BUILD STATUS -->
+
+    <div class="status" id="statusBox">
+
+        <div class="status-title" id="statusTitle">
+            Preparing build...
+        </div>
+
+        <div class="status-message" id="statusMessage">
+            Connecting to the build server.
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+
+        <a
+            class="download-button"
+            id="downloadButton"
+            href="#"
+            target="_blank"
+            rel="noopener"
+        >
+            DOWNLOAD APK ↓
+        </a>
+
     </div>
-  </div>
 
-  <div class="field">
-    <label for="logoFile">App icon · PNG (optional)</label>
-    <div class="upload">
-      <input id="logoFile" name="logoFile" type="file"
-        accept=".png,image/png">
-      <div class="hint">A square PNG image works best.</div>
-      <div id="logoInfo" class="fileinfo">No logo selected</div>
-    </div>
-  </div>
-</section>
+    <footer>
+        HTML TO APK · ANDROID APPLICATION BUILDER
+    </footer>
 
-<section class="panel">
-  <h2>02 · App details</h2>
-  <div class="field">
-    <label for="appName">App name</label>
-    <input id="appName" name="appName" type="text"
-      maxlength="40" placeholder="My Website App" required>
-  </div>
+</div>
 
-  <div class="grid">
-    <div class="field">
-      <label for="publisher">Publisher name</label>
-      <input id="publisher" name="publisher" type="text"
-        maxlength="80" placeholder="Your name">
-    </div>
-    <div class="field">
-      <label for="version">Version</label>
-      <input id="version" name="version" type="text"
-        value="1.0.0" pattern="[0-9]+(\.[0-9]+){0,3}"
-        title="Example: 1.0.0" required>
-    </div>
-  </div>
+<script>
 
-  <div class="field">
-    <label for="packageId">Android package ID</label>
-    <input id="packageId" name="packageId" type="text"
-      value="com.friends.app"
-      pattern="[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+"
-      title="Example: com.example.myapp" required>
-    <div class="hint">Use a unique ID for each app.</div>
-  </div>
-</section>
-
-<section class="panel">
-  <h2>03 · Build settings</h2>
-  <div class="checks">
-    <label class="check">
-      <input id="fullscreen" type="checkbox">
-      <span><strong>Fullscreen mode</strong>
-      <small>Hide the Android status bar in the app.</small></span>
-    </label>
-
-    <label class="check">
-      <input id="allowScreenshots" type="checkbox" checked>
-      <span><strong>Allow screenshots</strong>
-      <small>Allow Android screenshots and screen recording.</small></span>
-    </label>
-
-    <label class="check">
-      <input id="allowInternet" type="checkbox" checked>
-      <span><strong>Allow internet access</strong>
-      <small>Required for websites, APIs and online services.</small></span>
-    </label>
-
-    <label class="check">
-      <input id="allowStorage" type="checkbox">
-      <span><strong>Allow storage access</strong>
-      <small>Allow users to select files and save downloads in the Android app.</small></span>
-    </label>
-
-    <label class="check">
-      <input id="includeReadme" type="checkbox" checked>
-      <span><strong>Include README</strong>
-      <small>Include basic project information if supported by the backend.</small></span>
-    </label>
-  </div>
-</section>
-
-<section class="panel">
-  <button id="buildButton" type="submit">Build APK</button>
-  <div id="status" class="status" role="status" aria-live="polite"></div>
-  <div id="progressWrap" class="progress hidden">
-    <div id="progressBar" class="bar"></div>
-  </div>
-</section>
-</form>
-
-</main>
-
-<script type="module">
-import { createClient } from
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
 
 const SUPABASE_URL =
-  'https://hjsqxgtjczxtfgqozybx.supabase.co';
+    "https://hjsqxgtjczxtfgqozybx.supabase.co";
 
-const SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_YRDIUf8Q7LYtwxL0Z94JYA_9HVLvIqu';
+const SUPABASE_KEY =
+    "sb_publishable_YRDIUf8Q7LYtwxL0Z94JYA_9HVLvIqu";
 
-const client = createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const START_BUILD_URL =
+    SUPABASE_URL + "/functions/v1/start-build";
 
-const form = document.getElementById('buildForm');
-const button = document.getElementById('buildButton');
-const statusBox = document.getElementById('status');
-const progressWrap = document.getElementById('progressWrap');
-const progressBar = document.getElementById('progressBar');
-const websiteInput = document.getElementById('websiteUrl');
-const htmlInput = document.getElementById('htmlFile');
-const logoInput = document.getElementById('logoFile');
+const BUILD_STATUS_URL =
+    SUPABASE_URL + "/functions/v1/build-status";
 
-let pollHandle = null;
+const supabaseClient =
+    window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
 
-function fileSize(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-}
 
-function updateFileInfo(input, id, emptyMessage) {
-  const file = input.files && input.files[0];
-  document.getElementById(id).textContent = file
-    ? `${file.name} · ${fileSize(file.size)}`
-    : emptyMessage;
-}
+/* =========================================
+   ELEMENTS
+========================================= */
 
-function clearHtml() {
-  htmlInput.value = '';
-  updateFileInfo(htmlInput, 'htmlInfo', 'No HTML file selected');
-}
+const $ = id => document.getElementById(id);
 
-websiteInput.addEventListener('input', () => {
-  if (websiteInput.value.trim()) clearHtml();
+const buildButton = $("buildButton");
+const statusBox = $("statusBox");
+const statusTitle = $("statusTitle");
+const statusMessage = $("statusMessage");
+const progressBar = $("progressBar");
+const errorMessage = $("errorMessage");
+const downloadButton = $("downloadButton");
+
+let building = false;
+
+
+/* =========================================
+   SOURCE SELECTOR
+========================================= */
+
+document.querySelectorAll(
+    'input[name="source"]'
+).forEach(radio => {
+
+    radio.addEventListener("change", () => {
+
+        const source = document.querySelector(
+            'input[name="source"]:checked'
+        ).value;
+
+        $("urlPanel").classList.toggle(
+            "active",
+            source === "url"
+        );
+
+        $("htmlPanel").classList.toggle(
+            "active",
+            source === "html"
+        );
+
+        $("urlOption").classList.toggle(
+            "selected",
+            source === "url"
+        );
+
+        $("htmlOption").classList.toggle(
+            "selected",
+            source === "html"
+        );
+
+    });
+
 });
 
-htmlInput.addEventListener('change', () => {
-  updateFileInfo(htmlInput, 'htmlInfo', 'No HTML file selected');
-  if (htmlInput.files.length) websiteInput.value = '';
+
+/* =========================================
+   FILE NAME DISPLAY
+========================================= */
+
+$("htmlFile").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    $("htmlFileName").textContent =
+        file ? file.name : "No file selected";
+
 });
 
-logoInput.addEventListener('change', () => {
-  updateFileInfo(logoInput, 'logoInfo', 'No logo selected');
+$("iconFile").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    $("iconFileName").textContent =
+        file ? file.name : "No icon selected";
+
 });
 
-function showStatus(message, type = '') {
-  statusBox.replaceChildren();
-  statusBox.className = `status show ${type}`.trim();
-  statusBox.textContent = message;
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function showStatus(title, message, progress) {
+
+    statusBox.classList.add("active");
+
+    statusTitle.textContent = title;
+    statusMessage.textContent = message;
+
+    progressBar.style.width = progress + "%";
+
 }
 
-function showDownload(url, filename) {
-  statusBox.replaceChildren();
-  statusBox.className = 'status show success';
+function showError(message) {
 
-  const message = document.createElement('div');
-  message.textContent = 'Your APK is ready.';
-  statusBox.appendChild(message);
+    statusBox.classList.add("active");
 
-  const link = document.createElement('a');
-  link.href = url;
-  link.textContent = `Download ${filename || 'APK'}`;
-  link.rel = 'noopener';
-  link.target = '_blank';
-  statusBox.appendChild(link);
+    statusTitle.textContent = "Build failed";
+
+    statusMessage.textContent =
+        "Something went wrong while generating your APK.";
+
+    errorMessage.textContent = message;
+
+    progressBar.style.width = "0%";
+
+    buildButton.disabled = false;
+    buildButton.textContent = "TRY AGAIN →";
+
+    building = false;
+
 }
 
-function stopPolling() {
-  if (pollHandle) clearTimeout(pollHandle);
-  pollHandle = null;
+function validatePackageId(value) {
+
+    return /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/
+        .test(value);
+
+}
+
+function validWebsiteUrl(value) {
+
+    try {
+
+        const url = new URL(value);
+
+        return (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        );
+
+    } catch {
+        return false;
+    }
+
+}
+
+async function readResponse(response) {
+
+    const text = await response.text();
+
+    let data;
+
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        throw new Error(
+            "The server returned an invalid response. Please check your Supabase function."
+        );
+    }
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.error ||
+            data.message ||
+            "Server error: " + response.status
+        );
+
+    }
+
+    return data;
+
 }
 
 async function getSession() {
-  const { data, error } = await client.auth.getSession();
-  if (error) throw error;
-  if (data.session) return data.session;
 
-  const result = await client.auth.signInAnonymously();
-  if (result.error) {
-    throw new Error(
-      'Could not start a session. Check whether anonymous sign-in is enabled. ' +
-      result.error.message
-    );
-  }
+    const { data, error } =
+        await supabaseClient.auth.getSession();
 
-  if (!result.data.session) {
-    throw new Error('Supabase did not return a valid session.');
-  }
+    if (error) {
+        throw error;
+    }
 
-  return result.data.session;
+    if (data.session) {
+        return data.session;
+    }
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.signInAnonymously();
+
+    if (authError) {
+        throw authError;
+    }
+
+    if (!authData.session) {
+        throw new Error(
+            "Could not create an anonymous session."
+        );
+    }
+
+    return authData.session;
+
 }
 
-async function checkBuild(jobId, accessToken, attempts = 0) {
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/build-status`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-          'apikey': SUPABASE_PUBLISHABLE_KEY
-        },
-        body: JSON.stringify({ jobId })
-      }
-    );
 
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(
-        result.error || result.message ||
-        `Build status request failed (${response.status}).`
-      );
+/* =========================================
+   VALIDATION
+========================================= */
+
+function validateForm() {
+
+    const source = document.querySelector(
+        'input[name="source"]:checked'
+    ).value;
+
+    const appName = $("appName").value.trim();
+    const version = $("version").value.trim();
+    const packageId = $("packageId").value.trim();
+
+    const websiteUrl = $("websiteUrl").value.trim();
+
+    const htmlFile = $("htmlFile").files[0];
+    const iconFile = $("iconFile").files[0];
+
+    const offlineSupport = $("offlineSupport").checked;
+    const allowInternet = $("allowInternet").checked;
+
+    if (!appName) {
+        throw new Error("Please enter an app name.");
     }
 
-    if (result.status === 'complete' && result.downloadUrl) {
-      progressBar.style.width = '100%';
-      showDownload(
-        result.downloadUrl,
-        result.downloadFilename ||
-        `${result.appName || 'app'}-${result.version || '1.0.0'}.apk`
-      );
-      button.disabled = false;
-      button.textContent = 'Build another APK';
-      return;
+    if (!version) {
+        throw new Error("Please enter an app version.");
     }
 
-    if (result.status === 'failed') {
-      throw new Error(result.error || 'The build failed. Check GitHub Actions logs.');
+    if (!validatePackageId(packageId)) {
+        throw new Error("Enter a valid Android package ID.");
     }
 
-    progressBar.style.width = `${Math.min(92, 15 + attempts * 5)}%`;
-    showStatus(
-      `Build status: ${result.status || 'queued'}. Checking again in 7 seconds.`
-    );
+    if (source === "url") {
 
-    pollHandle = setTimeout(
-      () => checkBuild(jobId, accessToken, attempts + 1),
-      7000
-    );
-  } catch (error) {
-    showStatus(error.message || 'Could not check build status.', 'error');
-    button.disabled = false;
-    button.textContent = 'Try again';
-    progressWrap.classList.add('hidden');
-  }
+        if (!websiteUrl) {
+            throw new Error("Please enter a website URL.");
+        }
+
+        if (!validWebsiteUrl(websiteUrl)) {
+            throw new Error("Please enter a valid HTTP or HTTPS URL.");
+        }
+
+        if (!offlineSupport && !allowInternet) {
+            throw new Error(
+                "A website URL needs internet access unless Offline Support is enabled."
+            );
+        }
+
+    }
+
+    if (source === "html") {
+
+        if (!htmlFile) {
+            throw new Error("Please select an HTML file.");
+        }
+
+        if (!/\.(html|htm)$/i.test(htmlFile.name)) {
+            throw new Error("Please select an HTML or HTM file.");
+        }
+
+        if (htmlFile.size > 20 * 1024 * 1024) {
+            throw new Error("HTML file must be smaller than 20 MB.");
+        }
+
+    }
+
+    if (iconFile) {
+
+        if (!/\.png$/i.test(iconFile.name)) {
+            throw new Error("App icon must be a PNG file.");
+        }
+
+        if (iconFile.size > 5 * 1024 * 1024) {
+            throw new Error("Icon must be smaller than 5 MB.");
+        }
+
+    }
+
+    if (offlineSupport && source !== "url") {
+        throw new Error(
+            "Offline Support is currently available for Website URL builds only."
+        );
+    }
+
+    return source;
+
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  stopPolling();
 
-  const websiteUrl = websiteInput.value.trim();
-  const htmlFile = htmlInput.files[0];
-  const logoFile = logoInput.files[0];
+/* =========================================
+   START BUILD
+========================================= */
 
-  // Critical: a URL is a valid source by itself.
-  if (Boolean(websiteUrl) === Boolean(htmlFile)) {
-    showStatus(
-      'Choose either a website URL OR one HTML file, not both.',
-      'error'
-    );
-    return;
-  }
+buildButton.addEventListener("click", startBuild);
 
-  if (websiteUrl) {
+async function startBuild() {
+
+    if (building) return;
+
+    errorMessage.textContent = "";
+    downloadButton.classList.remove("active");
+    downloadButton.removeAttribute("href");
+
+    let source;
+
     try {
-      const parsed = new URL(websiteUrl);
-      if (
-        parsed.protocol !== 'https:' ||
-        !parsed.hostname.includes('.') ||
-        parsed.username ||
-        parsed.password
-      ) throw new Error();
-    } catch {
-      showStatus('Enter a valid public HTTPS website URL.', 'error');
-      return;
-    }
-  }
-
-  if (htmlFile && !/\.(html|htm)$/i.test(htmlFile.name)) {
-    showStatus('Choose a valid .html or .htm file.', 'error');
-    return;
-  }
-
-  if (htmlFile && (htmlFile.size < 1 || htmlFile.size > 20 * 1024 * 1024)) {
-    showStatus('The HTML file must be between 1 byte and 20 MB.', 'error');
-    return;
-  }
-
-  if (logoFile &&
-      (!/\.png$/i.test(logoFile.name) ||
-       logoFile.size < 1 ||
-       logoFile.size > 5 * 1024 * 1024)) {
-    showStatus('The app icon must be a PNG between 1 byte and 5 MB.', 'error');
-    return;
-  }
-
-  if (!form.reportValidity()) return;
-
-  button.disabled = true;
-  button.textContent = 'Starting build…';
-  progressWrap.classList.remove('hidden');
-  progressBar.style.width = '8%';
-  showStatus('Starting a secure build session…');
-
-  try {
-    const session = await getSession();
-
-    const config = {
-      appName: document.getElementById('appName').value.trim(),
-      publisher: document.getElementById('publisher').value.trim(),
-      version: document.getElementById('version').value.trim(),
-      packageId: document.getElementById('packageId').value.trim(),
-      fullscreen: document.getElementById('fullscreen').checked,
-      allowScreenshots: document.getElementById('allowScreenshots').checked,
-      allowInternet: websiteUrl
-        ? true
-        : document.getElementById('allowInternet').checked,
-      allowStorage: document.getElementById('allowStorage').checked,
-      includeReadme: document.getElementById('includeReadme').checked,
-      websiteUrl
-    };
-
-    const body = new FormData();
-
-    if (websiteUrl) body.append('websiteUrl', websiteUrl);
-    if (htmlFile) body.append('htmlFile', htmlFile, htmlFile.name);
-    if (logoFile) body.append('logoFile', logoFile, logoFile.name);
-    body.append('config', JSON.stringify(config));
-
-    progressBar.style.width = '20%';
-    showStatus('Sending your project to the build service…');
-
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/start-build`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'apikey': SUPABASE_PUBLISHABLE_KEY
-        },
-        body
-      }
-    );
-
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(
-        result.error || result.message ||
-        `Build request failed (${response.status}).`
-      );
+        source = validateForm();
+    } catch (error) {
+        showError(error.message);
+        return;
     }
 
-    if (!result.jobId) {
-      throw new Error('No build job ID was returned by start-build.');
-    }
+    building = true;
 
-    button.textContent = 'Building APK…';
-    progressBar.style.width = '25%';
-    showStatus('Build queued. Checking the status automatically.');
-    await checkBuild(result.jobId, session.access_token);
-  } catch (error) {
+    buildButton.disabled = true;
+    buildButton.textContent = "BUILDING...";
+
     showStatus(
-      error.message || 'Something went wrong while starting the build.',
-      'error'
+        "Preparing your APK...",
+        "Connecting to the build server.",
+        8
     );
-    button.disabled = false;
-    button.textContent = 'Try again';
-    progressWrap.classList.add('hidden');
-  }
-});
+
+    try {
+
+        /* AUTHENTICATION */
+
+        const session = await getSession();
+
+        const accessToken = session.access_token;
+
+
+        /* READ FORM */
+
+        const appName = $("appName").value.trim();
+        const publisher = $("publisher").value.trim();
+        const version = $("version").value.trim();
+        const packageId = $("packageId").value.trim();
+
+        const websiteUrl = $("websiteUrl").value.trim();
+
+        const htmlFile = $("htmlFile").files[0];
+        const iconFile = $("iconFile").files[0];
+
+
+        /* BUILD SETTINGS */
+
+        const fullscreen = $("fullscreen").checked;
+
+        const allowScreenshots =
+            $("allowScreenshots").checked;
+
+        const allowInternet =
+            $("allowInternet").checked;
+
+        const allowStorage =
+            $("allowStorage").checked;
+
+        const offlineSupport =
+            $("offlineSupport").checked;
+
+        const includeReadme =
+            $("includeReadme").checked;
+
+
+        /* CONFIG */
+
+        const config = {
+
+            appName,
+            publisher,
+            version,
+            packageId,
+
+            fullscreen,
+            allowScreenshots,
+            allowInternet,
+            allowStorage,
+            offlineSupport,
+            includeReadme,
+
+            websiteUrl:
+                source === "url" ? websiteUrl : ""
+
+        };
+
+
+        /* FORM DATA */
+
+        const formData = new FormData();
+
+        formData.append(
+            "config",
+            JSON.stringify(config)
+        );
+
+        if (source === "html") {
+
+            formData.append(
+                "htmlFile",
+                htmlFile
+            );
+
+        }
+
+        if (iconFile) {
+
+            formData.append(
+                "iconFile",
+                iconFile
+            );
+
+        }
+
+
+        /* SEND REQUEST */
+
+        showStatus(
+            "Uploading project...",
+            "Sending your files to the build server.",
+            20
+        );
+
+        const response = await fetch(
+            START_BUILD_URL,
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": "Bearer " + accessToken,
+                    "apikey": SUPABASE_KEY
+                },
+
+                body: formData
+            }
+        );
+
+        const result = await readResponse(response);
+
+        const jobId =
+            result.job_id ||
+            result.jobId ||
+            result.id;
+
+        if (!jobId) {
+            throw new Error(
+                "The server did not return a build job ID."
+            );
+        }
+
+        showStatus(
+            "Build started",
+            "Your Android application is being generated.",
+            30
+        );
+
+
+        /* START STATUS POLLING */
+
+        await pollBuildStatus(
+            jobId,
+            accessToken
+        );
+
+    } catch (error) {
+
+        console.error("Build error:", error);
+
+        showError(
+            error.message || "An unexpected error occurred."
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   BUILD STATUS POLLING
+========================================= */
+
+function wait(ms) {
+
+    return new Promise(resolve => {
+        setTimeout(resolve, ms);
+    });
+
+}
+
+async function pollBuildStatus(jobId, accessToken) {
+
+    const maxAttempts = 240;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+
+        if (!building) return;
+
+        if (attempt > 1) {
+            await wait(7000);
+        }
+
+        if (!building) return;
+
+        try {
+
+            const response = await fetch(
+                BUILD_STATUS_URL,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + accessToken,
+                        "apikey": SUPABASE_KEY
+                    },
+
+                    body: JSON.stringify({
+                        job_id: jobId
+                    })
+                }
+            );
+
+            const result = await readResponse(response);
+
+            const status = String(
+                result.status || "building"
+            ).toLowerCase();
+
+            const progress = Math.min(
+                95,
+                30 + Math.floor(
+                    (attempt / maxAttempts) * 65
+                )
+            );
+
+
+            /* SUCCESS */
+
+            if (
+                status === "completed" ||
+                status === "success" ||
+                status === "succeeded"
+            ) {
+
+                const downloadUrl =
+                    result.download_url ||
+                    result.downloadUrl ||
+                    result.apk_url ||
+                    result.apkUrl;
+
+                if (!downloadUrl) {
+                    throw new Error(
+                        "Build completed, but the server did not return a download URL."
+                    );
+                }
+
+                try {
+                    const parsedUrl = new URL(downloadUrl);
+
+                    if (
+                        parsedUrl.protocol !== "https:" &&
+                        parsedUrl.protocol !== "http:"
+                    ) {
+                        throw new Error("Invalid download URL.");
+                    }
+
+                } catch {
+                    throw new Error("The server returned an invalid download URL.");
+                }
+
+                statusTitle.textContent = "Your APK is ready.";
+
+                statusMessage.textContent =
+                    "Your Android application was generated successfully.";
+
+                progressBar.style.width = "100%";
+
+                downloadButton.href = downloadUrl;
+                downloadButton.classList.add("active");
+
+                buildButton.disabled = false;
+                buildButton.textContent = "GENERATE ANOTHER APK →";
+
+                building = false;
+
+                return;
+
+            }
+
+
+            /* FAILED */
+
+            if (
+                status === "failed" ||
+                status === "error"
+            ) {
+
+                throw new Error(
+                    result.error_message ||
+                    result.error ||
+                    "The APK build failed."
+                );
+
+            }
+
+
+            /* STILL BUILDING */
+
+            showStatus(
+                "Building your application...",
+                "Build status: " + status +
+                ". Please keep this page open.",
+                progress
+            );
+
+        } catch (error) {
+
+            console.error("Status error:", error);
+
+            showError(
+                error.message || "Could not check build status."
+            );
+
+            return;
+
+        }
+
+    }
+
+    if (building) {
+
+        showError(
+            "The build is taking longer than expected. Check your build server before starting another build."
+        );
+
+    }
+
+}
+
 </script>
+
 </body>
 </html>
